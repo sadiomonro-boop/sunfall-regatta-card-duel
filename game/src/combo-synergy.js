@@ -72,9 +72,9 @@ export const LANES = [
 export function comboPreview(playedThisTurn) {
   const counts = countSuits(playedThisTurn);
   const near = Object.entries(counts).find(([, n]) => n === 2);
-  if (near) return `+1 ${near[0].toUpperCase()} = suit chain!`;
+  if (near) return `One more ${near[0].toUpperCase()} = chain!`;
   if (ascendingCostChain(playedThisTurn) === 2) return 'Extend the cost ladder!';
-  return 'Chain suits, ladders, rainbow.';
+  return 'Chain suits for bonus damage.';
 }
 
 export function lanePower(cards, lane) {

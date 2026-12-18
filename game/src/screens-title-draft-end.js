@@ -45,28 +45,28 @@ export function drawTitleScreen(ctx, state, fx, ui) {
   heroIds.forEach((id, i) => {
     const card = makeCardInstance(id, 9000 + i);
     ctx.save();
-    ctx.translate(640 + (i - 2) * 196, 416 + Math.abs(i - 2) * 18);
+    ctx.translate(640 + (i - 2) * 196, 408 + Math.abs(i - 2) * 14);
     ctx.rotate((i - 2) * 0.13);
     drawCardFace(ctx, card, -92, -129, 184, 258);
     ctx.restore();
   });
   bigTitle(ctx, 'SUNFALL', 108, 104, '#e36414');
   bigTitle(ctx, 'REGATTA', 202, 104, '#118ab2');
-  centreLabel(ctx, 'A sky-island card duel · draft your deck · out-chain six rival captains', 268, 23);
+  centreLabel(ctx, 'A sky-island card duel · draft your deck · out-chain six rival captains', 260, 23);
   pill(ctx, TITLE_START_BTN.x, TITLE_START_BTN.y, TITLE_START_BTN.w, TITLE_START_BTN.h,
        ui.startHover ? '#ef476f' : '#06d6a0', '▶  SET SAIL — PLAY', '#ffffff', 30);
   centreLabel(ctx, 'Click a card, then a lane · Keys 1-5 + Q/W/E · Space ends turn · M mutes', 700, 19, '#073b4c', 700);
   centreLabel(ctx, `Seeded run ${state.seed} — same seed, same regatta · Draft cards + relics between duels · Boss has 3 phases`, 734, 17, '#118ab2', 700);
   // Suit legend in a white pill strip under the hero fan.
   ctx.fillStyle = 'rgba(255,255,255,0.92)';
-  roundRectPath(ctx, 368, 552, 544, 40, 20); ctx.fill();
+  roundRectPath(ctx, 368, 556, 544, 36, 18); ctx.fill();
   Object.values(SUITS).forEach((suit, i) => {
     const x = 404 + i * 138;
-    drawSuitShape(ctx, suit.id, x, 572, 15);
+    drawSuitShape(ctx, suit.id, x, 574, 15);
     ctx.fillStyle = suit.deep;
     ctx.font = '900 17px system-ui, sans-serif';
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(suit.label.toUpperCase(), x + 22, 573);
+    ctx.fillText(suit.label.toUpperCase(), x + 22, 575);
   });
   drawFxOverlay(ctx, fx);
 }
@@ -139,11 +139,11 @@ function fanOfCards(ctx, ids, cy, scale = 1) {
 
 export function drawWinScreen(ctx, state, fx, ui) {
   drawSkyBackdrop(ctx, ui.time);
-  fanOfCards(ctx, ['corona-queen', 'aurora-stag', 'worldseed'], 356, 0.98);
+  // Trophy sun rising behind the winning fan.
+  drawSuitShape(ctx, 'sun', 640, 238, 36, '#ffb703');
+  fanOfCards(ctx, ['corona-queen', 'aurora-stag', 'worldseed'], 344, 0.98);
   bigTitle(ctx, 'SUNFALL CHAMPION!', 130, 84, '#e36414');
-  centreLabel(ctx, 'You out-sailed all six captains and took the Sunfall Cup', 206, 26);
-  // Trophy sun above the winning fan.
-  drawSuitShape(ctx, 'sun', 640, 252, 34, '#ffb703');
+  centreLabel(ctx, 'You out-sailed all six captains and took the Sunfall Cup', 202, 26);
   centreLabel(ctx, `Final score ${state.score} · Duels won ${state.duelsWon}/6 · Cards played ${state.cardsPlayed}`, 470, 26);
   centreLabel(ctx, `Biggest chain x${Math.max(2, state.biggestChain)} · Deck grew to ${state.deckIds.length} cards · Relics ${state.relicIds.length}`, 512, 22, '#118ab2', 700);
   centreLabel(ctx, `Seed ${state.seed} — share it and race a friend on the same regatta`, 552, 19, '#073b4c', 700);
@@ -160,7 +160,7 @@ export function drawLossScreen(ctx, state, fx, ui) {
   bigTitle(ctx, 'THE SUN SETS…', 140, 88, '#5a189a');
   const rivalName = state.rival ? state.rival.def.name : 'The rival';
   centreLabel(ctx, `${rivalName} wins this duel — your balloon drifts home at dusk`, 222, 25);
-  fanOfCards(ctx, ['orbit-owl', 'nebula-jelly', 'comet-cat'], 356, 0.98);
+  fanOfCards(ctx, ['orbit-owl', 'nebula-jelly', 'comet-cat'], 344, 0.98);
   centreLabel(ctx, `Reached duel ${state.rivalIndex + 1} of 6 · Score ${state.score} · Cards played ${state.cardsPlayed}`, 478, 25);
   centreLabel(ctx, `Biggest chain x${Math.max(2, state.biggestChain)} · Tip: counter the telegraphed intent, chain suits for combo damage`, 520, 20, '#073b4c', 700);
   pill(ctx, END_RESTART_BTN.x, END_RESTART_BTN.y, END_RESTART_BTN.w, END_RESTART_BTN.h,

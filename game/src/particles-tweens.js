@@ -3,15 +3,15 @@
 // Everything is plain canvas particles — no library, no assets.
 
 export function makeFx() {
-  return { particles: [], floaters: [], trails: [], shake: 0, flash: 0, banner: null, time: 0 };
+  return { particles: [], floaters: [], trails: [], impacts: [], shake: 0, flash: 0, banner: null, time: 0 };
 }
 
-export function burst(fx, x, y, color, count = 26, speed = 260) {
+export function burst(fx, x, y, color, count = 26, speed = 260, sizeMul = 1) {
   for (let i = 0; i < count; i++) {
     const angle = Math.random() * Math.PI * 2;
     const v = speed * (0.3 + Math.random() * 0.9);
     fx.particles.push({ x, y, vx: Math.cos(angle) * v, vy: Math.sin(angle) * v - 90,
-      life: 0.9, maxLife: 0.9, size: 3 + Math.random() * 6, color,
+      life: 0.9, maxLife: 0.9, size: (3 + Math.random() * 6) * sizeMul, color,
       shape: ['circle', 'star', 'rect'][i % 3], rot: Math.random() * 6.28 });
   }
 }
@@ -32,6 +32,11 @@ export function damageFloater(fx, x, y, text, color = '#ef476f', big = false) {
 
 export function motionTrail(fx, x, y, w, h, color) {
   fx.trails.push({ x, y, w, h, color, life: 0.35, maxLife: 0.35 });
+}
+
+// A spiky clash starburst where two lane stacks collide.
+export function impactBurst(fx, x, y, color = '#ffd166', radius = 74) {
+  fx.impacts.push({ x, y, color, radius, life: 0.5, maxLife: 0.5, rot: Math.random() * 0.6 });
 }
 
 export function screenShake(fx, amount) { fx.shake = Math.min(22, Math.max(fx.shake, amount)); }
@@ -56,6 +61,8 @@ export function updateFx(fx, dt) {
   fx.floaters = fx.floaters.filter((f) => f.life > 0);
   for (const t of fx.trails) t.life -= dt;
   fx.trails = fx.trails.filter((t) => t.life > 0);
+  for (const im of fx.impacts) im.life -= dt;
+  fx.impacts = fx.impacts.filter((im) => im.life > 0);
 }
 
 // A ring shockwave for lane wins and the Regatta Blast.

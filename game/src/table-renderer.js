@@ -11,7 +11,7 @@ import { campaignProgress, bossPhaseFor } from './campaign-ladder.js';
 import { easeOutBack } from './particles-tweens.js';
 
 export const VIEW = { w: 1280, h: 800 };
-export const HAND_LAYOUT = { cardW: 168, cardH: 235, y: 512, gap: 176 };
+export const HAND_LAYOUT = { cardW: 168, cardH: 235, y: 518, gap: 176 };
 export const LANE_LAYOUT = { x: 202, y: 170, w: 282, h: 298, gap: 15 };
 export const END_TURN_BTN = { x: 1096, y: 452, w: 168, h: 56 };
 
@@ -111,14 +111,14 @@ export function drawRivalHeader(ctx, state, time) {
   // Rival life, huge.
   ctx.fillStyle = '#ef476f';
   ctx.beginPath(); ctx.arc(560, 55, 34, 0, Math.PI * 2); ctx.fill();
-  label(ctx, String(Math.max(0, rival.life)), 560, 56, 36, '#ffffff', 'center');
-  label(ctx, 'RIVAL LIFE', 560, 108, 13, '#073b4c', 'center');
+  label(ctx, String(Math.max(0, rival.life)), 560, 48, 34, '#ffffff', 'center');
+  label(ctx, 'LIFE', 560, 74, 11, '#ffe8c2', 'center');
   if (rival.shield > 0) label(ctx, `SHIELD ${rival.shield}`, 560, 24, 15, '#e36414', 'center');
   // Telegraphed intent banner.
   if (state.intent) {
     const phase = bossPhaseFor(rival.def, rival.life);
     panel(ctx, 616, 22, 470, 66, '#fff3b0', '#ef476f');
-    label(ctx, state.intent.banner, 851, 44, 19, '#9d0208', 'center');
+    label(ctx, state.intent.banner, 851, 44, 17.5, '#9d0208', 'center');
     label(ctx, phase.label || state.intent.counterHint, 851, 70, 15, '#6a040f', 'center', 700);
   }
   // Turn + seed.
@@ -128,51 +128,58 @@ export function drawRivalHeader(ctx, state, time) {
 
 export function drawCampaignMap(ctx, state) {
   panel(ctx, 1096, 112, 170, 150, 'rgba(255,255,255,0.9)', '#9b5de5');
-  label(ctx, 'CAMPAIGN', 1181, 132, 17, '#5a189a', 'center');
-  campaignProgress(state).forEach((step, i) => {
-    const x = 1122 + (i % 3) * 58, y = 168 + Math.floor(i / 3) * 52;
+  const steps = campaignProgress(state);
+  const beaten = steps.filter((st) => st.state === 'beaten').length;
+  label(ctx, 'CAMPAIGN', 1181, 130, 17, '#5a189a', 'center');
+  label(ctx, `Duel ${state.rivalIndex + 1} of 6 captains`, 1181, 152, 14, '#073b4c', 'center', 800);
+  steps.forEach((step, i) => {
+    const x = 1123 + i * 23.5, y = 182;
     ctx.fillStyle = step.state === 'beaten' ? '#06d6a0' : step.state === 'current' ? '#ef476f' : '#caf0f8';
-    ctx.beginPath(); ctx.arc(x, y, 21, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.stroke();
-    label(ctx, step.state === 'beaten' ? '✓' : String(i + 1), x, y + 1, 20, step.state === 'ahead' ? '#118ab2' : '#ffffff', 'center');
+    ctx.beginPath(); ctx.arc(x, y, step.state === 'current' ? 14 : 11, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+    label(ctx, step.state === 'beaten' ? '✓' : String(i + 1), x, y + 1, 13,
+          step.state === 'ahead' ? '#118ab2' : '#ffffff', 'center');
   });
-  label(ctx, `Score ${state.score} · BOSS last`, 1181, 248, 14, '#ef476f', 'center');
+  const now = state.rivalIndex >= 5 ? 'boss now!'
+    : `now ${steps[state.rivalIndex].rival.name.split(' ')[0]}`;
+  label(ctx, `${beaten} beaten · ${now}`, 1181, 212, 13, '#9d0208', 'center', 800);
+  label(ctx, `Score ${state.score}`, 1181, 238, 16, '#5a189a', 'center');
 }
 
 export function drawCaptainRail(ctx, state) {
-  panel(ctx, 14, 112, 170, 336, 'rgba(255,255,255,0.9)', '#06d6a0');
-  label(ctx, 'YOU · CAPTAIN', 99, 134, 16, '#0b6e4f', 'center');
+  panel(ctx, 14, 112, 170, 392, 'rgba(255,255,255,0.9)', '#06d6a0');
+  label(ctx, 'YOU · CAPTAIN', 99, 132, 16, '#0b6e4f', 'center');
   ctx.fillStyle = '#06d6a0';
-  ctx.beginPath(); ctx.arc(99, 188, 40, 0, Math.PI * 2); ctx.fill();
-  label(ctx, String(Math.max(0, state.player.life)), 99, 189, 42, '#ffffff', 'center');
-  label(ctx, `LIFE / ${state.player.maxLife}`, 99, 240, 14, '#073b4c', 'center');
-  if (state.player.shield > 0) label(ctx, `SHIELD ${state.player.shield}`, 99, 262, 16, '#e36414', 'center');
+  ctx.beginPath(); ctx.arc(99, 176, 34, 0, Math.PI * 2); ctx.fill();
+  label(ctx, String(Math.max(0, state.player.life)), 99, 170, 36, '#ffffff', 'center');
+  label(ctx, 'YOUR LIFE', 99, 196, 10, '#d8f3dc', 'center');
+  label(ctx, `of ${state.player.maxLife} max${state.player.shield > 0 ? ` · Shield ${state.player.shield}` : ''}`,
+        99, 224, 14, '#073b4c', 'center', 800);
   // Energy pips.
-  label(ctx, 'ENERGY', 99, 288, 14, '#118ab2', 'center');
+  label(ctx, 'ENERGY', 99, 248, 13, '#118ab2', 'center');
   for (let i = 0; i < state.player.maxEnergy; i++) {
     const x = 99 + (i - (state.player.maxEnergy - 1) / 2) * 26;
     ctx.fillStyle = i < state.player.energy ? '#ffb703' : '#dee2e6';
     ctx.beginPath();
-    ctx.moveTo(x, 300); ctx.lineTo(x + 10, 314); ctx.lineTo(x, 328); ctx.lineTo(x - 10, 314);
+    ctx.moveTo(x, 260); ctx.lineTo(x + 10, 273); ctx.lineTo(x, 286); ctx.lineTo(x - 10, 273);
     ctx.closePath(); ctx.fill();
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
   }
-  label(ctx, `Deck ${state.drawPile.length} · Discard ${state.discard.length}`, 99, 348, 14, '#073b4c', 'center', 700);
-  // Relic strip.
-  label(ctx, 'RELICS', 99, 376, 15, '#5a189a', 'center');
-  if (state.relicIds.length === 0) label(ctx, 'win a duel to draft', 99, 402, 13, '#6c757d', 'center', 700);
-  state.relicIds.slice(0, 5).forEach((id, i) => {
+  label(ctx, `Deck ${state.drawPile.length} · Discard ${state.discard.length}`, 99, 304, 13.5, '#073b4c', 'center', 700);
+  // Relics in plain English: name + what it does, one row each.
+  label(ctx, 'YOUR RELICS', 99, 332, 15, '#5a189a', 'center');
+  if (state.relicIds.length === 0)
+    label(ctx, 'win a duel to draft one', 99, 362, 13, '#6c757d', 'center', 700);
+  state.relicIds.slice(0, 4).forEach((id, i) => {
     const relic = RELICS.find((r) => r.id === id);
-    const x = 44 + i * 30;
+    const y = 356 + i * 38;
     ctx.fillStyle = '#e9d8fd';
-    ctx.beginPath(); ctx.arc(x, 404, 13, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#9b5de5'; ctx.lineWidth = 2; ctx.stroke();
-    label(ctx, relic.name[0], x, 405, 14, '#5a189a', 'center');
+    roundRectPath(ctx, 24, y - 16, 150, 34, 9); ctx.fill();
+    label(ctx, relic.name, 99, y - 6, 14, '#5a189a', 'center');
+    label(ctx, relic.short || relic.text, 99, y + 10, 11.5, '#073b4c', 'center', 700);
   });
-  if (state.relicIds.length) {
-    const last = RELICS.find((r) => r.id === state.relicIds[state.relicIds.length - 1]);
-    label(ctx, last.name, 99, 430, 13, '#5a189a', 'center', 800);
-  }
+  if (state.relicIds.length > 4)
+    label(ctx, `+ ${state.relicIds.length - 4} more relics`, 99, 356 + 4 * 38, 12, '#5a189a', 'center', 800);
 }
 
 export function drawComboRail(ctx, state) {
@@ -189,17 +196,17 @@ export function drawComboRail(ctx, state) {
     roundRectPath(ctx, 1114, 312, fillW, 24, 12); ctx.fill();
   }
   label(ctx, `${state.comboMeter}%`, 1181, 325, 16, '#073b4c', 'center');
-  label(ctx, 'full = REGATTA BLAST 10', 1181, 350, 12, '#6c757d', 'center', 700);
-  label(ctx, comboPreview(state.playedThisTurn), 1181, 462, 11, '#e36414', 'center', 700);
+  label(ctx, 'Full = Blast, 10 damage', 1181, 350, 12, '#6c757d', 'center', 700);
+  label(ctx, comboPreview(state.playedThisTurn), 1181, 460, 12, '#e36414', 'center', 800);
   // Synergy badges for cards played this turn.
   const badges = synergyBadges(state.playedThisTurn);
-  label(ctx, 'SYNERGY', 1181, 376, 15, '#118ab2', 'center');
+  label(ctx, 'SUIT SYNERGY', 1181, 376, 15, '#118ab2', 'center');
   if (!badges.length) label(ctx, 'play 2+ of a suit', 1181, 402, 13, '#6c757d', 'center', 700);
   badges.slice(0, 2).forEach((badge, i) => {
     const y = 400 + i * 30;
     ctx.fillStyle = badge.lit ? '#ffd166' : '#caf0f8';
     roundRectPath(ctx, 1122, y - 13, 118, 26, 13); ctx.fill();
-    label(ctx, badge.label.replace(' x', ' ×'), 1181, y + 1, 15, '#073b4c', 'center');
+    label(ctx, badge.label.replace(' x', ' ×') + (SUITS[badge.suit] ? ' cards' : ''), 1181, y + 1, 14, '#073b4c', 'center');
   });
 }
 
@@ -214,8 +221,8 @@ export function drawLanesClash(ctx, state, ui) {
     ctx.fillStyle = suit.color;
     roundRectPath(ctx, r.x + 8, r.y + 8, r.w - 16, 40, 12); ctx.fill();
     drawSuitShape(ctx, lane.suit, r.x + 34, r.y + 28, 15, '#ffffff');
-    label(ctx, lane.name, r.x + 58, r.y + 28, 21, '#ffffff');
-    label(ctx, `+${lane.bonus}`, r.x + r.w - 30, r.y + 28, 22, '#ffffff', 'center');
+    label(ctx, lane.name, r.x + 54, r.y + 28, 18, '#ffffff');
+    label(ctx, `${SUITS[lane.suit].label} +${lane.bonus}`, r.x + r.w - 44, r.y + 28, 15, '#ffffff', 'center');
     // Rival cards (top, tilted left) vs player cards (bottom, tilted right).
     const drawStack = (cards, baseY, tilt, lunge, anchorX) => {
       cards.slice(0, 3).forEach((card, j) => {
@@ -272,7 +279,7 @@ export function drawRivalHandBacks(ctx, state) {
     drawCardBack(ctx, -w / 2, -h / 2, w, h, state.rival.def.hue);
     ctx.restore();
   }
-  label(ctx, 'RIVAL HAND ▸', 452, 140, 15, '#073b4c', 'center');
+  label(ctx, 'RIVAL HAND ▸', 468, 140, 15, '#073b4c', 'center');
 }
 
 export function drawPlayerHand(ctx, state, ui) {
@@ -308,7 +315,7 @@ export function drawPlayerHand(ctx, state, ui) {
 export function drawFxOverlay(ctx, fx) {
   for (const trail of fx.trails) {
     ctx.save();
-    ctx.globalAlpha = 0.3 * (trail.life / trail.maxLife);
+    ctx.globalAlpha = 0.16 * (trail.life / trail.maxLife);
     ctx.fillStyle = trail.color;
     roundRectPath(ctx, trail.x, trail.y, trail.w, trail.h, 14); ctx.fill();
     ctx.restore();
@@ -323,28 +330,62 @@ export function drawFxOverlay(ctx, fx) {
     else { ctx.beginPath(); ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore();
   }
+  for (const im of fx.impacts || []) {
+    const t = 1 - im.life / im.maxLife;
+    ctx.save();
+    ctx.translate(im.x, im.y); ctx.rotate(im.rot + t * 0.5);
+    ctx.globalAlpha = 0.55 * (1 - t * 0.5);
+    ctx.fillStyle = im.color;
+    ctx.beginPath();
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      const r = (i % 2 === 0 ? im.radius : im.radius * 0.42) * (0.75 + t * 0.45);
+      const px = Math.cos(a) * r, py = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.globalAlpha *= 0.9;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(0, 0, im.radius * 0.22, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
   for (const f of fx.floaters) {
     ctx.save();
+    ctx.translate(f.x, f.y); ctx.rotate(f.big ? -0.06 : 0);
     ctx.globalAlpha = Math.min(1, f.life / f.maxLife + 0.3);
-    ctx.font = `900 ${f.big ? 64 : 40}px system-ui, sans-serif`;
+    ctx.font = `900 ${f.big ? 74 : 44}px system-ui, sans-serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.lineWidth = 8; ctx.strokeStyle = '#ffffff';
-    ctx.strokeText(f.text, f.x, f.y);
+    ctx.lineWidth = 11; ctx.strokeStyle = '#ffffff';
+    ctx.strokeText(f.text, 0, 0);
     ctx.fillStyle = f.color;
-    ctx.fillText(f.text, f.x, f.y);
+    ctx.fillText(f.text, 0, 0);
     ctx.restore();
   }
   if (fx.banner) {
+    // Toast strip in the gap between the lanes and the hand, so the
+    // banner fires WITHOUT hiding any lane or played card.
     const t = 1 - fx.banner.life / fx.banner.maxLife;
     const scale = easeOutBack(Math.min(1, t * 4));
     ctx.save();
-    ctx.translate(640, 336); ctx.rotate(-0.04); ctx.scale(scale, scale);
-    ctx.fillStyle = 'rgba(239,71,111,0.96)';
-    roundRectPath(ctx, -300, -40, 600, 80, 22); ctx.fill();
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5;
-    roundRectPath(ctx, -300, -40, 600, 80, 22); ctx.stroke();
-    label(ctx, fx.banner.text, 0, fx.banner.sub ? -13 : 0, 42, '#ffffff', 'center');
-    if (fx.banner.sub) label(ctx, fx.banner.sub, 0, 24, 20, '#ffe8c2', 'center', 800);
+    ctx.translate(640, 487); ctx.rotate(-0.012); ctx.scale(scale, scale);
+    ctx.fillStyle = 'rgba(239,71,111,0.97)';
+    roundRectPath(ctx, -265, -19, 530, 38, 19); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
+    roundRectPath(ctx, -265, -19, 530, 38, 19); ctx.stroke();
+    ctx.textBaseline = 'middle';
+    ctx.font = '900 31px system-ui, sans-serif';
+    const mainW = ctx.measureText(fx.banner.text).width;
+    ctx.font = '800 17px system-ui, sans-serif';
+    const subW = fx.banner.sub ? ctx.measureText(fx.banner.sub).width + 18 : 0;
+    const shrink = Math.min(1, 516 / (mainW + subW));
+    ctx.scale(shrink, shrink);
+    ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff';
+    ctx.font = '900 31px system-ui, sans-serif';
+    ctx.fillText(fx.banner.text, -(mainW + subW) / 2, 1);
+    if (fx.banner.sub) {
+      ctx.font = '800 17px system-ui, sans-serif'; ctx.fillStyle = '#ffe8c2';
+      ctx.fillText(fx.banner.sub, -(mainW + subW) / 2 + mainW + 18, 2);
+    }
     ctx.restore();
   }
   if (fx.flash > 0) {

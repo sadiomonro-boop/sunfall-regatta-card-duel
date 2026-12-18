@@ -5,7 +5,7 @@
 import { newRun, startDuel, playCardToLane } from './battle-engine.js';
 import { makeCardInstance } from './card-catalog.js';
 import { applyLaneStatus } from './status-effects.js';
-import { burst, damageFloater, motionTrail, showBanner } from './particles-tweens.js';
+import { burst, damageFloater, motionTrail, showBanner, impactBurst } from './particles-tweens.js';
 
 export function buildCoverScene(seed) {
   const state = newRun(seed);
@@ -45,17 +45,29 @@ export function buildCoverScene(seed) {
 }
 
 export function decorateCoverFx(fx) {
-  showBanner(fx, 'SUN CHAIN x3! +6', 'combo meter 72% — one chain from REGATTA BLAST');
+  showBanner(fx, 'SUN CHAIN x3! +6', 'combo meter 72%');
   fx.banner.life = fx.banner.maxLife * 0.92;
-  damageFloater(fx, 330, 272, '-14', '#ef476f', true);
-  damageFloater(fx, 950, 272, '-9', '#ef476f', true);
-  burst(fx, 430, 330, '#ffb703', 30, 300);
-  burst(fx, 850, 320, '#06d6a0', 26, 280);
-  burst(fx, 640, 260, '#ef476f', 22, 260);
-  motionTrail(fx, 300, 300, 104, 146, '#ff9f1c');
-  motionTrail(fx, 760, 306, 104, 146, '#2ec4b6');
+  // Clash starbursts where the lane stacks collide (lane centres).
+  impactBurst(fx, 343, 318, '#ffb703', 50);
+  impactBurst(fx, 640, 306, '#ef476f', 44);
+  impactBurst(fx, 937, 318, '#06d6a0', 48);
+  for (const im of fx.impacts) im.life = im.maxLife * 0.72;
+  damageFloater(fx, 343, 146, '-14', '#ef476f', true);
+  damageFloater(fx, 937, 146, '-9', '#ef476f', true);
+  damageFloater(fx, 640, 146, '+6', '#e36414', true);
+  burst(fx, 343, 318, '#ffb703', 42, 380, 1.45);
+  burst(fx, 640, 306, '#ef476f', 36, 340, 1.6);
+  burst(fx, 937, 318, '#06d6a0', 38, 360, 1.45);
+  burst(fx, 343, 318, '#ffffff', 18, 300, 1.3);
+  burst(fx, 937, 318, '#ffffff', 16, 300, 1.3);
+  // Layered motion trails behind the lunging stacks.
+  for (let i = 0; i < 3; i++) {
+    motionTrail(fx, 268 - i * 16, 318 + i * 7, 104, 124, '#ff9f1c');
+    motionTrail(fx, 862 + i * 16, 318 + i * 7, 104, 124, '#2ec4b6');
+    motionTrail(fx, 566, 300 + i * 9, 104, 124, '#ef476f');
+  }
   // Freeze particles mid-flight for a crisp still.
-  for (const p of fx.particles) { p.x += p.vx * 0.16; p.y += p.vy * 0.16; }
+  for (const p of fx.particles) { p.x += p.vx * 0.17; p.y += p.vy * 0.17; }
   return fx;
 }
 

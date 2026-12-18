@@ -49,14 +49,14 @@ export const CARD_CATALOG = [
 export const CARD_BY_ID = Object.fromEntries(CARD_CATALOG.map((c) => [c.id, c]));
 
 export const RELICS = [
-  { id: 'brass-compass', name: 'Brass Compass', icon: 'compass', text: 'Draw an extra card each turn' },
-  { id: 'sun-chime',     name: 'Sun Chime',     icon: 'chime',   text: 'First Sun card each turn +3 power' },
-  { id: 'tide-anchor',   name: 'Tide Anchor',   icon: 'anchor',  text: 'Start each duel with Shield 8' },
-  { id: 'seed-pouch',    name: 'Seed Pouch',    icon: 'pouch',   text: 'Heal 4 after every duel' },
-  { id: 'comet-lens',    name: 'Comet Lens',    icon: 'lens',    text: 'Combo meter fills 50% faster' },
-  { id: 'gale-sail',     name: 'Gale Sail',     icon: 'sail',    text: '+1 energy every turn' },
-  { id: 'pearl-heart',   name: 'Pearl Heart',   icon: 'heart',   text: '+10 max life, heal 10 now' },
-  { id: 'storm-bell',    name: 'Storm Bell',    icon: 'bell',    text: 'Winning a lane zaps rival for 2' },
+  { id: 'brass-compass', name: 'Brass Compass', icon: 'compass', text: 'Draw an extra card each turn', short: '+1 card drawn a turn' },
+  { id: 'sun-chime',     name: 'Sun Chime',     icon: 'chime',   text: 'First Sun card each turn +3 power', short: 'first Sun card +3 power' },
+  { id: 'tide-anchor',   name: 'Tide Anchor',   icon: 'anchor',  text: 'Start each duel with Shield 8', short: 'start duels Shield 8' },
+  { id: 'seed-pouch',    name: 'Seed Pouch',    icon: 'pouch',   text: 'Heal 4 after every duel', short: 'heal 4 after each duel' },
+  { id: 'comet-lens',    name: 'Comet Lens',    icon: 'lens',    text: 'Combo meter fills 50% faster', short: 'combo meter fills faster' },
+  { id: 'gale-sail',     name: 'Gale Sail',     icon: 'sail',    text: '+1 energy every turn', short: '+1 energy every turn' },
+  { id: 'pearl-heart',   name: 'Pearl Heart',   icon: 'heart',   text: '+10 max life, heal 10 now', short: '+10 max life, heal 10' },
+  { id: 'storm-bell',    name: 'Storm Bell',    icon: 'bell',    text: 'Winning a lane zaps rival for 2', short: 'lane wins zap rival 2' },
 ];
 
 export function starterDeckIds() {

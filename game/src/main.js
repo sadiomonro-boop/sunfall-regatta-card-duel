@@ -4,7 +4,7 @@
 import { newRun, startDuel, playCardToLane, endPlayerTurn, chooseDraftPick, canPlay } from './battle-engine.js';
 import { renderBattle, VIEW, laneRect } from './table-renderer.js';
 import { drawTitleScreen, drawDraftScreen, drawWinScreen, drawLossScreen } from './screens-title-draft-end.js';
-import { makeFx, updateFx, burst, confettiRain, damageFloater, screenShake, showBanner, shakeOffset, shockwave } from './particles-tweens.js';
+import { makeFx, updateFx, burst, confettiRain, damageFloater, screenShake, showBanner, shakeOffset, shockwave, impactBurst } from './particles-tweens.js';
 import { sfx, ensureAudio, toggleMute } from './synth-sound.js';
 import { seedFromUrl } from './seeded-rng.js';
 import { sceneForShot } from './shot-scenes.js';
@@ -58,7 +58,8 @@ function reactToEvents(events) {
       case 'lane-win': {
         const r = laneRect(event.laneIndex);
         ui.lungeLane = event.laneIndex; ui.lungeAmount = 30;
-        burst(fx, r.x + r.w / 2, r.y + 130, '#ffd166', 30, 320);
+        burst(fx, r.x + r.w / 2, r.y + 130, '#ffd166', 34, 340, 1.5);
+        impactBurst(fx, r.x + r.w / 2, r.y + 140, '#ffb703', 78);
         shockwave(fx, r.x + r.w / 2, r.y + 150);
         break;
       }
@@ -168,7 +169,7 @@ function frame(now) {
     for (const card of state.hand) card.flip = Math.min(1, card.flip + dt * 3.2);
   }
   const scaleX = canvas.width / VIEW.w;
-  const shake = frozen ? { x: 6, y: -4 } : shakeOffset(fx);
+  const shake = frozen ? { x: 3, y: -2 } : shakeOffset(fx);
   ctx.setTransform(scaleX, 0, 0, canvas.height / VIEW.h, shake.x * scaleX, shake.y * scaleX);
   if (state.screen === 'title') drawTitleScreen(ctx, state, fx, ui);
   else if (state.screen === 'draft') drawDraftScreen(ctx, state, fx, ui);
